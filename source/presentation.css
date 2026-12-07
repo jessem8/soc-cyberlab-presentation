@@ -11,7 +11,8 @@ body.soutenance .scene-canvas { position:absolute; inset:0; width:100%; height:1
 body.soutenance #pitch-ui { display:flex; }
 #pitch-ui { position:fixed; z-index:100; inset:0; display:none; flex-direction:column; pointer-events:none; font-family:Barlow,system-ui,sans-serif; color:#f5f9ff; }
 #pitch-ui * { box-sizing:border-box; }
-#pitch-ui button, #pitch-ui a { pointer-events:auto; font:inherit; }
+#pitch-ui button, #pitch-ui a { pointer-events:auto; font-family:inherit; }
+body.soutenance .worldlabel { font-size:20px !important; padding:7px 12px !important; }
 #pitch-ui button:focus-visible, #pitch-ui a:focus-visible { outline:3px solid #b4fff4; outline-offset:4px; }
 .pitch-top { display:flex; justify-content:space-between; align-items:flex-start; padding:24px 4vw; }
 .pitch-brand { padding:9px 15px; border-radius:8px; background:#081725e8; color:#ecfffc; font-size:20px; font-weight:700; letter-spacing:.02em; }
@@ -22,7 +23,7 @@ body.soutenance #pitch-ui { display:flex; }
 .pitch-menu[hidden] { display:none; }
 .pitch-menu button,.pitch-menu a { text-align:left; text-decoration:none; }
 .pitch-bottom { margin:auto 4vw 26px; pointer-events:auto; }
-.pitch-narrative { max-width:1280px; padding:20px 27px 23px; background:#0b1a2bf2; border:1px solid #54717f; border-radius:12px; box-shadow:0 12px 38px #0008; }
+.pitch-narrative { max-width:1000px; padding:20px 27px 23px; background:#0b1a2bf2; border:1px solid #54717f; border-radius:12px; box-shadow:0 12px 38px #0008; }
 .pitch-narrative h1 { font-size:clamp(28px,2.1vw,42px); line-height:1.08; margin:0 0 8px; font-weight:700; }
 .pitch-narrative p { color:#e7f2f5; font-size:clamp(21px,1.58vw,32px); line-height:1.24; margin:0; max-width:75ch; }
 .pitch-controls { display:flex; align-items:center; gap:10px; margin-top:13px; }
@@ -30,7 +31,7 @@ body.soutenance #pitch-ui { display:flex; }
 .pitch-controls button.primary { color:#06211e; background:#71e8d4; border-color:#71e8d4; }
 .pitch-controls button:disabled { opacity:.42; cursor:not-allowed; }
 .pitch-progress { margin-left:auto; flex:1; max-width:750px; min-width:220px; padding-left:24px; }
-.pitch-progress-labels { display:flex; justify-content:space-between; gap:8px; color:#d7e9ed; font-size:16px; font-weight:600; }
+.pitch-progress-labels { display:flex; justify-content:space-between; gap:8px; color:#d7e9ed; font-size:20px; font-weight:600; }
 .pitch-progress-track { height:5px; margin-top:8px; background:#526875; border-radius:5px; overflow:hidden; }
 .pitch-progress-fill { width:0; height:100%; background:#70ebd5; transition:width .25s ease; }
 .pitch-modal { position:fixed; inset:0; display:grid; place-items:center; background:#06101af2; pointer-events:auto; padding:30px; }

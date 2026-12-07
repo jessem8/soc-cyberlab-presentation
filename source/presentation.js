@@ -55,6 +55,7 @@
   }
   function chooseScenario() {
     menuClose();
+    if (!store.getState().m.paused) store.getState().toggle();
     openModal('Choisissez le scénario', '<p>Le parcours est le même : seuls la machine et les journaux changent.</p>', [
       ['ATTAQUE WINDOWS', () => { modal.hidden=true; store.getState().start('Windows'); }, 'primary'],
       ['ATTAQUE LINUX', () => { modal.hidden=true; store.getState().start('Linux'); }, '']
@@ -68,6 +69,7 @@
       ['APPROUVER LE BLOCAGE', () => { modal.hidden=true; store.getState().vote('approved'); }, 'primary'],
       ['REFUSER ET ESCALADER', () => { modal.hidden=true; store.getState().vote('refused'); }, 'danger']
     ], false);
+    if (!modal.hidden && !m.paused) store.getState().toggle();
   }
   function render() {
     const m=store.getState().m, i=position(m).i, item=(m.os?steps:intro)[i], key=(m.os||'intro')+'-'+i;
@@ -105,7 +107,7 @@
   $('[data-action="previous"]').addEventListener('click',previous);
   $('[data-action="next"]').addEventListener('click',next);
   $('[data-action="play"]').addEventListener('click',()=>store.getState().toggle());
-  document.addEventListener('keydown',e=>{if(!document.body.classList.contains('soutenance'))return;if(e.key==='Escape'){if(!modal.hidden && !(store.getState().m.os && position(store.getState().m).i===14 && !store.getState().m.decision))closeModal();menuClose();}if(e.key.toLowerCase()==='h'){menuButton.click();}});
+  document.addEventListener('keydown',e=>{if(!document.body.classList.contains('soutenance'))return;if(e.key==='Tab'&&!modal.hidden){const buttons=[...actions.querySelectorAll('button')];if(buttons.length){const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}if(e.key==='Escape'){if(!modal.hidden && !(store.getState().m.os && position(store.getState().m).i===14 && !store.getState().m.decision))closeModal();menuClose();}if(e.key.toLowerCase()==='h'&&modal.hidden){menuButton.click();}});
   function connect(){if(!window.__socRuntime){requestAnimationFrame(connect);return;}store=window.__socRuntime.store;position=window.__socRuntime.position;document.body.classList.add('soutenance');store.subscribe(render);render();}
   connect();
 })();
