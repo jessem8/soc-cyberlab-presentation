@@ -59,9 +59,9 @@
   function chooseScenario() {
     menuClose();
     if (!store.getState().m.paused) store.getState().toggle();
-    openModal('Choisissez le scénario', '<p>Le parcours est le même : seuls la machine et les journaux changent.</p>', [
-      ['ATTAQUE WINDOWS', () => { modal.hidden=true; store.getState().start('Windows'); }, 'primary'],
-      ['ATTAQUE LINUX', () => { modal.hidden=true; store.getState().start('Linux'); }, '']
+    openModal('Choisissez le scénario', '<p>La démarche est commune ; la source des journaux et la réponse dépendent du système.</p>', [
+      ['ATTAQUE WINDOWS', () => { modal.hidden=true; document.querySelector('.top nav button')?.click(); store.getState().start('Windows'); }, 'primary'],
+      ['ATTAQUE LINUX', () => { modal.hidden=true; document.querySelector('.top nav button')?.click(); store.getState().start('Linux'); }, '']
     ]);
   }
   function showMoment(m, i) {
@@ -107,7 +107,7 @@
   }
   menuButton.addEventListener('click',()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));});
   $('[data-menu="detail"]').addEventListener('click',()=>{menuClose();document.body.classList.remove('soutenance');document.body.classList.add('details');});
-  ret.addEventListener('click',()=>{document.body.classList.remove('details');document.body.classList.add('soutenance');});
+  ret.addEventListener('click',()=>{document.querySelector('.top nav button')?.click();document.body.classList.remove('details');document.body.classList.add('soutenance');});
   $('[data-menu="restart"]').addEventListener('click',()=>{menuClose();modal.hidden=true;store.getState().reset();});
   $('[data-menu="scenario"]').addEventListener('click',chooseScenario);
   $('[data-menu="fullscreen"]').addEventListener('click',()=>{menuClose();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});});
