@@ -1,0 +1,111 @@
+(() => {
+  const intro = [
+    ['Le SOC, la tour de contrôle', 'Une équipe surveille les systèmes, enquête sur les alertes et organise la réponse.'],
+    ['Une journée ordinaire', 'Les postes Windows et Linux produisent des événements, même lorsque tout fonctionne normalement.'],
+    ['Collecter les traces', 'Un agent récupère les journaux sur chaque machine et les transmet à la plateforme de sécurité.'],
+    ['Du journal au SIEM', 'Le SIEM rassemble les événements et aide les analystes à repérer les comportements suspects.'],
+    ['Des systèmes, des formats', 'Windows et Linux écrivent leurs journaux différemment. Les champs extraits permettent de les comparer.'],
+    ['À vous de choisir', 'Suivons maintenant une série de tentatives de connexion sur une machine Windows ou Linux.']
+  ];
+  const steps = [
+    ['Des tentatives répétées', 'Une source extérieure essaie plusieurs fois de se connecter au compte privilégié.'],
+    ['La machine garde une trace', 'Chaque échec apparaît dans le journal local de la machine ciblée.'],
+    ['L’agent collecte', 'Un agent lit le journal de la machine et récupère les événements utiles.'],
+    ['Le journal voyage', 'L’agent transmet les événements à la plateforme de collecte du SOC.'],
+    ['Comprendre les champs', 'Le système extrait les informations utiles : compte, adresse source et heure.'],
+    ['Relier les indices', 'Dans ce scénario, cinq échecs depuis une même adresse en 60 secondes déclenchent une règle illustrative.'],
+    ['Une alerte est créée', 'Les événements associés deviennent une alerte consultable par l’équipe de sécurité.'],
+    ['Le SIEM attire l’attention', 'L’analyste examine l’alerte, sa source, sa cible et les événements qui la justifient.'],
+    ['Transmettre au SOAR', 'L’alerte et son contexte sont transmis à un outil d’orchestration simulé.'],
+    ['Un playbook se met en marche', 'Le playbook organise les étapes de vérification et prépare une proposition de réponse.'],
+    ['Recevoir l’alerte', 'Le dossier contient la machine ciblée, l’adresse source et les traces associées.'],
+    ['Ajouter du contexte', 'Le scénario complète le dossier avec le rôle de la machine et le compte concerné.'],
+    ['Vérifier les indices', 'L’analyste et les outils confrontent les événements avant de décider.'],
+    ['Évaluer la gravité', 'La répétition et le compte privilégié font de cette alerte un sujet prioritaire dans le scénario.'],
+    ['La décision humaine', 'L’analyste peut approuver le blocage simulé ou refuser et transmettre le dossier au niveau supérieur.'],
+    ['Répondre à l’incident', 'La réponse suit le choix de l’analyste. Ici, une approbation représente un blocage sur la machine ciblée.'],
+    ['Garder une trace', 'Le ticket documente les indices, la décision et la réponse pour la suite de l’enquête.'],
+    ['Fin du workflow', 'Le playbook termine son travail. Une escalade peut laisser le ticket ouvert pour un autre analyste.'],
+    ['Ce que montre le scénario', 'Windows et Linux produisent des traces différentes, mais le SOC suit une démarche commune.']
+  ];
+  const ui = document.createElement('div');
+  ui.id = 'pitch-ui';
+  ui.innerHTML = `<div class="pitch-top"><div class="pitch-brand">SOC <span>Cyberlab</span> · Simulation</div><div class="pitch-options-wrap"><button class="pitch-options-button" aria-expanded="false" aria-controls="pitch-menu">Options</button><div class="pitch-menu" id="pitch-menu" hidden><button data-menu="detail">Ouvrir le laboratoire complet</button><button data-menu="restart">Recommencer</button><button data-menu="scenario">Choisir un scénario</button><button data-menu="fullscreen">Plein écran</button><a href="guide-oral.html" target="_blank" rel="noopener">Script et consignes</a></div></div></div>
+  <div class="pitch-bottom"><section class="pitch-narrative" aria-live="polite"><h1></h1><p></p></section><div class="pitch-controls"><button data-action="previous">Précédent</button><button class="primary" data-action="play">Lecture</button><button data-action="next">Suivant</button><div class="pitch-progress" aria-label="Progression de la présentation"><div class="pitch-progress-labels"><span>1 · Journée normale</span><span>2 · Attaque</span><span>3 · Réponse</span></div><div class="pitch-progress-track"><div class="pitch-progress-fill"></div></div></div></div></div>
+  <div class="pitch-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pitch-modal-title"><div class="pitch-modal-inner"><h2 id="pitch-modal-title"></h2><div class="pitch-modal-content"></div><div class="pitch-modal-actions"></div></div></div>`;
+  const ret = document.createElement('button');
+  ret.className = 'pitch-return'; ret.textContent = 'Retour à la présentation';
+  document.body.append(ui, ret);
+  const $ = s => ui.querySelector(s);
+  const menu = $('.pitch-menu'), menuButton = $('.pitch-options-button');
+  const modal = $('.pitch-modal'), actions = $('.pitch-modal-actions');
+  let store, position, lastKey = '', closedKey = '', focusBeforeModal = null;
+  const menuClose = () => { menu.hidden = true; menuButton.setAttribute('aria-expanded', 'false'); };
+  const closeModal = () => { modal.hidden = true; closedKey = lastKey; if (focusBeforeModal?.isConnected) focusBeforeModal.focus(); };
+  const button = (label, fn, cls='') => { const b=document.createElement('button'); b.type='button'; b.textContent=label; b.className=cls; b.addEventListener('click', fn); actions.append(b); };
+  function openModal(title, markup, choices, dismissible=true) {
+    focusBeforeModal = document.activeElement;
+    $('#pitch-modal-title').textContent = title;
+    $('.pitch-modal-content').innerHTML = markup;
+    actions.replaceChildren();
+    for (const [label, fn, cls] of choices) button(label, fn, cls);
+    if (dismissible) button('Retour à la scène', closeModal, 'pitch-close');
+    modal.hidden = false;
+    actions.querySelector('button')?.focus();
+  }
+  function chooseScenario() {
+    menuClose();
+    openModal('Choisissez le scénario', '<p>Le parcours est le même : seuls la machine et les journaux changent.</p>', [
+      ['ATTAQUE WINDOWS', () => { modal.hidden=true; store.getState().start('Windows'); }, 'primary'],
+      ['ATTAQUE LINUX', () => { modal.hidden=true; store.getState().start('Linux'); }, '']
+    ]);
+  }
+  function showMoment(m, i) {
+    if (!m.os || modal.hidden === false || closedKey === lastKey) return;
+    if (i === 7) openModal('SIEM · examiner l’alerte', '<p>Le SIEM réunit les traces pour que l’analyste puisse les examiner.</p><ul><li>Source : 203.0.113.50 · adresse de démonstration</li><li>Cible : machine '+(m.os==='Windows'?'Windows':'Linux')+'</li><li>Règle illustrative : au moins cinq échecs en 60 secondes</li></ul><p>Une alerte demande une enquête : elle ne prouve pas à elle seule une attaque.</p>', []);
+    if (i === 9) openModal('SOAR · organiser la réponse', '<p>Le SOAR reçoit l’alerte et suit un playbook : enrichir le dossier, vérifier les indices et préparer une décision.</p><p>Dans cette simulation, la réponse attend l’approbation de l’analyste.</p>', []);
+    if (i === 14 && !m.decision) openModal('Quelle décision prendre ?', '<p>L’analyste vérifie les indices et choisit la suite. La simulation reste en attente jusqu’à sa décision.</p>', [
+      ['APPROUVER LE BLOCAGE', () => { modal.hidden=true; store.getState().vote('approved'); }, 'primary'],
+      ['REFUSER ET ESCALADER', () => { modal.hidden=true; store.getState().vote('refused'); }, 'danger']
+    ], false);
+  }
+  function render() {
+    const m=store.getState().m, i=position(m).i, item=(m.os?steps:intro)[i], key=(m.os||'intro')+'-'+i;
+    if (!item) return;
+    const changed=key!==lastKey; if (changed) { lastKey=key; closedKey=''; modal.hidden=true; }
+    $('.pitch-narrative h1').textContent=item[0];
+    let text=item[1];
+    if (m.os && i===1) text=m.os==='Windows'?'Windows enregistre les échecs de connexion dans son journal Security, avec l’identifiant 4625.':'Linux enregistre ici les échecs SSH sous la forme « Failed password ».';
+    if (m.os && i===15 && m.decision==='refused') text='Le blocage est refusé. Le dossier est transmis au niveau supérieur et la surveillance continue.';
+    $('.pitch-narrative p').textContent=text;
+    $('[data-action="play"]').textContent=m.paused?'Lecture':'Pause';
+    $('[data-action="previous"]').disabled=i===0 && !m.os;
+    $('[data-action="next"]').disabled=Boolean(m.os && i===18);
+    const progress=!m.os?(i/5)*33:(i<9?33+(i/9)*33:66+((i-9)/9)*34);
+    $('.pitch-progress-fill').style.width=Math.min(100,progress)+'%';
+    if (changed) showMoment(m,i);
+  }
+  function next() {
+    const m=store.getState().m, i=position(m).i;
+    if (!m.os && i===intro.length-1) { chooseScenario(); return; }
+    if (m.os && i===14 && !m.decision) { closedKey=''; showMoment(m,i); return; }
+    store.getState().seek(Math.min(i+1,m.os?18:5));
+  }
+  function previous() {
+    const m=store.getState().m, i=position(m).i;
+    if (m.os && i===0) { store.getState().reset(); store.getState().seek(5); return; }
+    store.getState().seek(Math.max(0,i-1));
+  }
+  menuButton.addEventListener('click',()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));});
+  $('[data-menu="detail"]').addEventListener('click',()=>{menuClose();document.body.classList.remove('soutenance');document.body.classList.add('details');});
+  ret.addEventListener('click',()=>{document.body.classList.remove('details');document.body.classList.add('soutenance');});
+  $('[data-menu="restart"]').addEventListener('click',()=>{menuClose();modal.hidden=true;store.getState().reset();});
+  $('[data-menu="scenario"]').addEventListener('click',chooseScenario);
+  $('[data-menu="fullscreen"]').addEventListener('click',()=>{menuClose();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});});
+  $('[data-action="previous"]').addEventListener('click',previous);
+  $('[data-action="next"]').addEventListener('click',next);
+  $('[data-action="play"]').addEventListener('click',()=>store.getState().toggle());
+  document.addEventListener('keydown',e=>{if(!document.body.classList.contains('soutenance'))return;if(e.key==='Escape'){if(!modal.hidden && !(store.getState().m.os && position(store.getState().m).i===14 && !store.getState().m.decision))closeModal();menuClose();}if(e.key.toLowerCase()==='h'){menuButton.click();}});
+  function connect(){if(!window.__socRuntime){requestAnimationFrame(connect);return;}store=window.__socRuntime.store;position=window.__socRuntime.position;document.body.classList.add('soutenance');store.subscribe(render);render();}
+  connect();
+})();
