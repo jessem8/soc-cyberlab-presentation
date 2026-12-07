@@ -28,6 +28,9 @@
     ['Fin du workflow', 'Le playbook termine son travail. Une escalade peut laisser le ticket ouvert pour un autre analyste.'],
     ['Ce que montre le scénario', 'Windows et Linux produisent des traces différentes, mais le SOC suit une démarche commune.']
   ];
+  // The full laboratory retains every technical step; the oral route groups them into speaking beats.
+  const introRoute = [0, 1, 3, 5];
+  const incidentRoute = [0, 1, 2, 5, 7, 9, 11, 13, 14, 15, 16, 18];
   const ui = document.createElement('div');
   ui.id = 'pitch-ui';
   ui.innerHTML = `<div class="pitch-top"><div class="pitch-brand">SOC <span>Cyberlab</span> · Simulation</div><div class="pitch-options-wrap"><button class="pitch-options-button" aria-expanded="false" aria-controls="pitch-menu">Options</button><div class="pitch-menu" id="pitch-menu" hidden><button data-menu="detail">Ouvrir le laboratoire complet</button><button data-menu="restart">Recommencer</button><button data-menu="scenario">Choisir un scénario</button><button data-menu="fullscreen">Plein écran</button><a href="guide-oral.html" target="_blank" rel="noopener">Script et consignes</a></div></div></div>
@@ -74,6 +77,8 @@
   function render() {
     const m=store.getState().m, i=position(m).i, item=(m.os?steps:intro)[i], key=(m.os||'intro')+'-'+i;
     if (!item) return;
+    const route=m.os?incidentRoute:introRoute;
+    if (!route.includes(i) && document.body.classList.contains('soutenance')) { store.getState().seek(route.find(n=>n>i) ?? route.at(-1)); return; }
     const changed=key!==lastKey; if (changed) { lastKey=key; closedKey=''; modal.hidden=true; }
     $('.pitch-narrative h1').textContent=item[0];
     let text=item[1];
@@ -91,12 +96,14 @@
     const m=store.getState().m, i=position(m).i;
     if (!m.os && i===intro.length-1) { chooseScenario(); return; }
     if (m.os && i===14 && !m.decision) { closedKey=''; showMoment(m,i); return; }
-    store.getState().seek(Math.min(i+1,m.os?18:5));
+    const route=m.os?incidentRoute:introRoute;
+    store.getState().seek(route.find(n=>n>i) ?? route.at(-1));
   }
   function previous() {
     const m=store.getState().m, i=position(m).i;
     if (m.os && i===0) { store.getState().reset(); store.getState().seek(5); return; }
-    store.getState().seek(Math.max(0,i-1));
+    const route=m.os?incidentRoute:introRoute;
+    store.getState().seek([...route].reverse().find(n=>n<i) ?? 0);
   }
   menuButton.addEventListener('click',()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));});
   $('[data-menu="detail"]').addEventListener('click',()=>{menuClose();document.body.classList.remove('soutenance');document.body.classList.add('details');});
