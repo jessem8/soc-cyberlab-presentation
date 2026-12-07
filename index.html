@@ -5763,8 +5763,8 @@ SOFTWARE.
   }
   function showMoment(m, i) {
     if (!m.os || modal.hidden === false || closedKey === lastKey) return;
-    if (i === 7) openModal('SIEM · examiner l’alerte', '<p>Le SIEM réunit les traces pour que l’analyste puisse les examiner.</p><ul><li>Source : 203.0.113.50 · adresse de démonstration</li><li>Cible : machine '+(m.os==='Windows'?'Windows':'Linux')+'</li><li>Règle illustrative : au moins cinq échecs en 60 secondes</li></ul><p>Une alerte demande une enquête : elle ne prouve pas à elle seule une attaque.</p>', []);
-    if (i === 9) openModal('SOAR · organiser la réponse', '<p>Le SOAR reçoit l’alerte et suit un playbook : enrichir le dossier, vérifier les indices et préparer une décision.</p><p>Dans cette simulation, la réponse attend l’approbation de l’analyste.</p>', []);
+    if (i === 7) openModal('SIEM · examiner l’alerte', '<p>Le SIEM réunit les traces pour que l’analyste puisse les examiner.</p><ul><li>Source : 203.0.113.50 · adresse de démonstration</li><li>Cible : machine '+(m.os==='Windows'?'Windows':'Linux')+'</li><li>Règle illustrative : au moins cinq échecs en 60 secondes</li></ul><p>Une alerte demande une enquête : elle ne prouve pas à elle seule une attaque.</p>', [['Continuer',()=>{closeModal();next();},'primary']]);
+    if (i === 9) openModal('SOAR · organiser la réponse', '<p>Le SOAR reçoit l’alerte et suit un playbook : enrichir le dossier, vérifier les indices et préparer une décision.</p><p>Dans cette simulation, la réponse attend l’approbation de l’analyste.</p>', [['Continuer',()=>{closeModal();next();},'primary']]);
     if (i === 14 && !m.decision) openModal('Quelle décision prendre ?', '<p>L’analyste vérifie les indices et choisit la suite. La simulation reste en attente jusqu’à sa décision.</p>', [
       ['APPROUVER LE BLOCAGE', () => { modal.hidden=true; store.getState().vote('approved'); }, 'primary'],
       ['REFUSER ET ESCALADER', () => { modal.hidden=true; store.getState().vote('refused'); }, 'danger']
