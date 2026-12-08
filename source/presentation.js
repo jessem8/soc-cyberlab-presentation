@@ -33,7 +33,7 @@
   const incidentRoute = [0, 1, 2, 5, 7, 9, 11, 13, 14, 15, 16, 18];
   const ui = document.createElement('div');
   ui.id = 'pitch-ui';
-  ui.innerHTML = `<div class="pitch-top"><div class="pitch-brand">SOC <span>Cyberlab</span> · Simulation</div><div class="pitch-options-wrap"><button class="pitch-options-button" aria-expanded="false" aria-controls="pitch-menu">Options</button><div class="pitch-menu" id="pitch-menu" hidden><button data-menu="detail">Ouvrir le laboratoire complet</button><button data-menu="restart">Recommencer</button><button data-menu="scenario">Choisir un scénario</button><button data-menu="fullscreen">Plein écran</button><a href="guide-oral.html" target="_blank" rel="noopener">Script et consignes</a></div></div></div>
+  ui.innerHTML = `<div class="pitch-top"><div><div class="pitch-brand">SOC <span>Cyberlab</span> · Simulation</div><div class="pitch-camera" hidden><span>Glisser pour tourner · Molette pour zoomer</span><button data-action="center">Recentrer</button></div></div><div class="pitch-options-wrap"><button class="pitch-options-button" aria-expanded="false" aria-controls="pitch-menu">Options</button><div class="pitch-menu" id="pitch-menu" hidden><button data-menu="camera" aria-pressed="false">Caméra libre</button><button data-menu="view">Afficher le plan 2D</button><button data-menu="detail">Ouvrir le laboratoire complet</button><button data-menu="restart">Recommencer</button><button data-menu="scenario">Choisir un scénario</button><button data-menu="fullscreen">Plein écran</button><a href="guide-oral.html" target="_blank" rel="noopener">Script et consignes</a></div></div></div>
   <div class="pitch-bottom"><section class="pitch-narrative" aria-live="polite"><h1></h1><p></p></section><div class="pitch-controls"><button data-action="previous">Précédent</button><button class="primary" data-action="play">Lecture</button><button data-action="next">Suivant</button><div class="pitch-progress" aria-label="Progression de la présentation"><div class="pitch-progress-labels"><span>1 · Journée normale</span><span>2 · Attaque</span><span>3 · Réponse</span></div><div class="pitch-progress-track"><div class="pitch-progress-fill"></div></div></div></div></div>
   <div class="pitch-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pitch-modal-title"><div class="pitch-modal-inner"><h2 id="pitch-modal-title"></h2><div class="pitch-modal-content"></div><div class="pitch-modal-actions"></div></div></div>`;
   const ret = document.createElement('button');
@@ -75,6 +75,7 @@
   function selectScenario(os) {
     hideModal();
     document.querySelector('.top nav button')?.click();
+    window.__socRuntime.view?.setFree(false);
     store.getState().start(os);
     $('[data-action="next"]').focus();
   }
@@ -115,7 +116,9 @@
     if (m.os && i===1) text=m.os==='Windows'?'Windows enregistre les échecs de connexion dans son journal Security, avec l’identifiant 4625.':'Linux enregistre ici les échecs SSH sous la forme « Failed password ».';
     if (m.os && i===15 && m.decision==='refused') text='Le blocage est refusé. Le dossier est transmis au niveau supérieur et la surveillance continue.';
     $('.pitch-narrative p').textContent=text;
+    const end=Boolean(m.os && i===18);
     $('[data-action="play"]').textContent=m.paused?'Lecture':'Pause';
+    $('[data-action="play"]').disabled=end;
     $('[data-action="previous"]').disabled=i===0 && !m.os;
     $('[data-action="next"]').disabled=Boolean(m.os && i===18);
     const {offset} = window.__socRuntime;
@@ -125,6 +128,7 @@
       : 100/3*(2+(m.at-responseStart)/(offset(m.os,18)-responseStart));
     $('.pitch-progress-fill').style.width=Math.min(100,progress)+'%';
     if (changed) showMoment(m,i);
+    if ((!m.os && i===5 || end) && !store.getState().m.paused) store.getState().toggle();
   }
   function next() {
     const m=store.getState().m, i=position(m).i;
@@ -144,6 +148,34 @@
   ret.addEventListener('click',()=>{document.querySelector('.top nav button')?.click();document.body.classList.remove('details');document.body.classList.add('soutenance');});
   $('[data-menu="restart"]').addEventListener('click',()=>{menuClose();modal.hidden=true;store.getState().reset();});
   $('[data-menu="scenario"]').addEventListener('click',chooseScenario);
+  function updateCameraControls() {
+    const view=window.__socRuntime.view;
+    if (!view) return;
+    $('.pitch-camera').hidden=!view.free || view.flat;
+    const camera=$('[data-menu="camera"]');
+    camera.setAttribute('aria-pressed',String(view.free && !view.flat));
+    camera.disabled=view.flat;
+    const viewButton=$('[data-menu="view"]');
+    viewButton.disabled=view.unavailable;
+    viewButton.textContent=view.unavailable?'Plan 2D actif · WebGL indisponible':view.flat?'Afficher la scène 3D':'Afficher le plan 2D';
+  }
+  $('[data-menu="camera"]').addEventListener('click',()=>{
+    const view=window.__socRuntime.view;
+    view?.setFree(!view.free);
+    menuClose();
+    menuButton.focus();
+  });
+  $('[data-menu="view"]').addEventListener('click',()=>{
+    const view=window.__socRuntime.view;
+    if (view && !view.unavailable) { view.setFree(false); view.setFlat(!view.flat); }
+    menuClose();
+    menuButton.focus();
+  });
+  $('[data-action="center"]').addEventListener('click',()=>{
+    window.__socRuntime.view?.setFree(false);
+    menuButton.focus();
+  });
+  window.addEventListener('soc-view',updateCameraControls);
   $('[data-menu="fullscreen"]').addEventListener('click',()=>{menuClose();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});});
   $('[data-action="previous"]').addEventListener('click',previous);
   $('[data-action="next"]').addEventListener('click',next);
@@ -171,8 +203,8 @@
     if (key === 'h') menuButton.click();
     if (key === 'arrowleft' && !$('[data-action="previous"]').disabled) previous();
     if (key === 'arrowright' && !$('[data-action="next"]').disabled) next();
-    if (key === ' ') store.getState().toggle();
+    if (key === ' ' && !$('[data-action="play"]').disabled) store.getState().toggle();
   }, true);
-  function connect(){if(!window.__socRuntime){requestAnimationFrame(connect);return;}store=window.__socRuntime.store;position=window.__socRuntime.position;document.body.classList.add('soutenance');store.subscribe(render);render();}
+  function connect(){if(!window.__socRuntime){requestAnimationFrame(connect);return;}store=window.__socRuntime.store;position=window.__socRuntime.position;document.body.classList.add('soutenance');store.subscribe(render);render();updateCameraControls();}
   connect();
 })();

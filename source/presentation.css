@@ -17,11 +17,15 @@ body.soutenance .worldlabel { font-size:20px !important; padding:7px 12px !impor
 .pitch-top { display:flex; justify-content:space-between; align-items:flex-start; padding:24px 4vw; }
 .pitch-brand { padding:9px 15px; border-radius:8px; background:#081725e8; color:#ecfffc; font-size:20px; font-weight:700; letter-spacing:.02em; }
 .pitch-brand span { color:#67ead5; }
+.pitch-camera { display:flex; align-items:center; gap:8px 13px; flex-wrap:wrap; margin-top:10px; padding:9px 13px; border-radius:8px; background:#081725ee; font-size:18px; }
+.pitch-camera[hidden] { display:none; }
+.pitch-camera button { background:#102e3b; color:#edfafd; border:1px solid #5e858e; border-radius:8px; padding:7px 12px; cursor:pointer; }
 .pitch-options-wrap { position:relative; pointer-events:auto; }
 .pitch-options-button, .pitch-menu button, .pitch-menu a { background:#0d2232; color:#edfafd; border:1px solid #4e7581; border-radius:8px; padding:11px 17px; font-size:19px; cursor:pointer; }
 .pitch-menu { position:absolute; right:0; top:55px; width:245px; display:grid; gap:8px; padding:12px; background:#0a1827; border:1px solid #43616e; border-radius:12px; box-shadow:0 12px 40px #0009; }
 .pitch-menu[hidden] { display:none; }
 .pitch-menu button,.pitch-menu a { text-align:left; text-decoration:none; }
+.pitch-menu button:disabled { opacity:.6; cursor:default; }
 .pitch-bottom { margin:auto 4vw 26px; pointer-events:auto; }
 .pitch-narrative { max-width:1000px; padding:20px 27px 23px; background:#0b1a2bf2; border:1px solid #54717f; border-radius:12px; box-shadow:0 12px 38px #0008; }
 .pitch-narrative h1 { font-size:clamp(28px,2.1vw,42px); line-height:1.08; margin:0 0 8px; font-weight:700; }

@@ -9,9 +9,8 @@ function replaceOnce(before, after) {
 }
 replaceOnce('decision:null,paused:!1,speed:1,epoch:0', 'decision:null,paused:!0,speed:1,epoch:0');
 replaceOnce('origin:t.os?t.origin:t.at,at:0,decision:null,paused:!1', 'origin:t.os?t.origin:t.at,at:0,decision:null,paused:!0');
-replaceOnce('m:{...nI},stepwise:!1,setStepwise', 'm:{...nI},stepwise:!0,setStepwise');
-replaceOnce('({stepwise:!1,m:{...nI,epoch:e.m.epoch+1}})', '({stepwise:!0,m:{...nI,epoch:e.m.epoch+1}})');
 replaceOnce('}));function die(){', '}));window.__socRuntime={store:Dl,position:rr,events:dy,clock:Ou,offset:Y0};function die(){');
+replaceOnce('D.useEffect(()=>die(),[]),D.useEffect', 'D.useEffect(()=>die(),[]),D.useEffect(()=>{window.__socRuntime.view={free:_,flat:m,unavailable:y,setFree:E,setFlat:v};window.dispatchEvent(new Event("soc-view"))},[_,m,y]),D.useEffect');
 replaceOnce('E=(y.os?RP[y.os]:S_)[b].focus,A=Math.min(i.width/16.5,i.height/9.55)', 'E=document.body.classList.contains("soutenance")&&(y.os||b===0)?"wide":(y.os?RP[y.os]:S_)[b].focus,A=Math.min(i.width/16.5,i.height/9.55)*(document.body.classList.contains("soutenance")?.82:1)');
 replaceOnce('re=.5+G*7%8*.24;y(ae,re/2-.51', 're=.3+G*7%8*.092;y(ae,re/2-.51');
 replaceOnce('p:[4.6,.12,4.32]', 'p:[5.1,1.65,3.75]');
