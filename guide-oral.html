@@ -5,7 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Script de soutenance · SOC Cyberlab</title>
 <style>
-:root{color-scheme:dark;background:#0a1725;color:#e8f2f5;font:18px/1.6 system-ui,sans-serif}body{margin:0}main{max-width:920px;margin:auto;padding:42px 25px 80px}h1,h2,h3{color:#f4fbff;line-height:1.15}h1{font-size:clamp(2.5rem,6vw,4rem);margin:18px 0}h2{margin:55px 0 16px;border-top:1px solid #53717d;padding-top:25px;font-size:1.8rem}h3{margin:30px 0 7px;font-size:1.2rem}p{max-width:74ch}a,dt{color:#8debd9}a:focus-visible{outline:3px solid #8debd9;outline-offset:4px}.intro{color:#c3d8df}.cue{margin:8px 0 10px;padding:10px 14px;background:#173042;border-radius:8px}.speaker{color:#9cf0dd}.speech{margin:10px 0 24px}nav ul{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;padding:0}li{margin:.5em 0}dd{margin:0 0 14px}@media print{:root{color-scheme:light;background:#fff;color:#111;font-size:11pt}main{padding:0}h1,h2,h3,.speaker,a,dt,.intro{color:#111}.cue{background:#eee}h3,.cue{break-after:avoid}h2{margin-top:25px}}
+:root{color-scheme:light;--graphite:#262016;--ivory:#faf3e3;--muted:#584c39;--amber-ink:#6d460d;--rule:#c9baa2;background:var(--ivory);color:var(--graphite);font:18px/1.6 system-ui,sans-serif}
+body{margin:0}
+main{max-width:920px;margin:auto;padding:42px 25px 80px}
+h1,h2,h3{color:var(--graphite);line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.5rem,6vw,4rem);margin:18px 0}
+h2{margin:55px 0 16px;border-top:1px solid var(--rule);padding-top:25px;font-size:1.8rem}
+h3{margin:30px 0 7px;font-size:1.2rem}
+p{max-width:74ch}
+a,dt{color:var(--amber-ink)}
+a{text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--amber-ink);outline-offset:4px}
+::selection{background:#f6c66b;color:var(--graphite)}
+.intro{color:var(--muted)}
+.cue{margin:8px 0 10px;padding:10px 14px;background:#efe1c5;border-radius:8px}
+.speaker{color:var(--amber-ink)}
+.speech{margin:10px 0 24px}
+nav ul{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;padding:0}
+li{margin:.5em 0}
+dd{margin:0 0 14px}
+@media print{:root{background:#fff;color:#111;font-size:11pt}main{padding:0}h1,h2,h3,.speaker,a,dt,.intro{color:#111}.cue{background:#eee}h3,.cue{break-after:avoid}h2{margin-top:25px}}
 </style>
 </head>
 <body><main>
@@ -17,7 +36,7 @@
 <ol>
 <li>L’intervenant A pilote l’ordinateur et parle jusqu’à la corrélation. L’intervenant B prend la parole à la fiche SIEM. A reprend pour la décision et la conclusion.</li>
 <li>Ouvrez la présentation sur l’ordinateur du projecteur et ce guide sur un autre écran ou sur papier. Dans <strong>Options</strong>, cliquez sur <strong>Plein écran</strong>, puis <strong>Recommencer</strong> si vous n’êtes pas à l’ouverture. Le bouton <strong>Lecture</strong> indique que le récit est en pause. Laissez-le ainsi et avancez avec <strong>Suivant</strong>.</li>
-<li>Vérifiez que les quatre repères de la scène sont lisibles. Avec <strong>Options → Caméra libre</strong>, glissez pour tourner et utilisez la molette pour zoomer. <strong>Recentrer</strong> rétablit le plan de la présentation. En cas de problème 3D, utilisez <strong>Options → Afficher le plan 2D</strong>. Si Internet est incertain, gardez une copie du fichier HTML sur l’ordinateur.</li>
+<li>Vérifiez que les quatre repères de la scène sont lisibles. Avec <strong>Options → Caméra libre</strong>, glissez pour tourner et utilisez la molette pour zoomer. <strong>Recentrer</strong> rétablit le cadrage. Si la 3D est difficile à projeter, utilisez <strong>Options → Afficher le plan 2D</strong>. Pour présenter hors ligne, placez <code>index.html</code> et <code>guide-oral.html</code> dans le même dossier et ouvrez <code>index.html</code>.</li>
 <li>Les flèches <strong>← →</strong> changent d’étape et <strong>H</strong> ouvre les options. Le bouton <strong>Lecture</strong> fait défiler les scènes jusqu’au prochain écran où vous devez intervenir. Pendant la soutenance, avancez à votre rythme avec <strong>Suivant</strong>.</li>
 </ol>
 <h2 id="acte1">Acte 1 · Journée normale</h2>
@@ -26,11 +45,11 @@
 <h3>2. Montrer une journée ordinaire</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « Une journée ordinaire ». Pointez les flux clairs qui quittent les postes.</p>
 <p class="speech"><strong class="speaker">A.</strong> « Les utilisateurs se connectent et les machines écrivent des traces dans leurs journaux. Une connexion, réussie ou non, est un événement. En temps normal, ces événements continuent d’arriver toute la journée. »</p>
 <h3>3. Expliquer la collecte</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « Du journal au SIEM ». Pointez la collecte SIEM.</p>
-<p class="speech"><strong class="speaker">A.</strong> « Dans notre maquette, un agent Wazuh lit les journaux de sa machine et les envoie à la plateforme. Le SIEM centralise ces traces et applique des règles pour repérer des événements qui, ensemble, méritent d’être examinés. »</p>
-<h3>4. Choisir le système</h3><p class="cue"><strong>Cliquez deux fois sur Suivant.</strong> Le premier clic affiche « À vous de choisir ». Le second ouvre le choix. Cliquez sur <strong>ATTAQUE WINDOWS</strong> pour le parcours principal.</p>
-<p class="speech"><strong class="speaker">A.</strong> « Nous choisissons Windows. Linux suit la même démarche, avec un journal et une réponse locale adaptés au système. Toutes les données et les actions que vous voyez sont simulées. »</p>
+<p class="speech"><strong class="speaker">A.</strong> « Dans notre maquette, un agent Wazuh lit les journaux de sa machine et les envoie à la plateforme. Le SIEM, le système de gestion des informations et des événements de sécurité, centralise ces traces. Il applique des règles pour repérer des événements qui, ensemble, méritent d’être examinés. »</p>
+<h3>4. Choisir le système</h3><p class="cue"><strong>Cliquez deux fois sur Suivant.</strong> Le premier clic affiche « À vous de choisir ». Le second ouvre le choix. Cliquez sur <strong>ATTAQUE WINDOWS</strong> pour le parcours principal ou sur <strong>ATTAQUE LINUX</strong> pour la variante.</p>
+<p class="speech"><strong class="speaker">A, Windows.</strong> « Suivons les journaux du poste Windows. »<br><strong class="speaker">A, Linux.</strong> « Suivons les journaux du serveur Linux. »<br><strong class="speaker">A, dans les deux cas.</strong> « Les deux systèmes produisent des traces différentes. Toutes les données et les actions que vous voyez sont simulées. »</p>
 <h2 id="acte2">Acte 2 · Attaque et détection</h2>
-<h3>5. Montrer la tentative</h3><p class="cue"><strong>Restez sur « Des tentatives répétées ».</strong> Pointez la source extérieure, puis l’étiquette de la cible. Suivez le trajet rouge.</p>
+<h3>5. Montrer la tentative</h3><p class="cue"><strong>Restez sur « Des tentatives répétées ».</strong> Pointez la source extérieure, puis l’étiquette de la cible. Suivez le trajet corail entre les deux.</p>
 <p class="speech"><strong class="speaker">A.</strong> « Une source extérieure tente plusieurs connexions au même compte. Pour l’instant, nous observons des échecs. Nous cherchons à savoir pourquoi ils se répètent. »</p>
 <h3>6. Lire la trace</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « La machine garde une trace ». Lisez la variante correspondant au choix.</p>
 <p class="speech"><strong class="speaker">A, Windows.</strong> « Le journal Security enregistre ici l’événement 4625, qui indique un échec d’ouverture de session. On peut relever le compte, l’heure et l’adresse source. »<br><strong class="speaker">A, Linux.</strong> « Le service SSH écrit un message ‹ Failed password ›. Le format change, mais on retrouve les mêmes indices utiles : le compte, l’heure et l’adresse source. »</p>
@@ -39,22 +58,22 @@
 <h3>8. Faire la corrélation</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « Relier les indices ». Laissez le public lire le seuil.</p>
 <p class="speech"><strong class="speaker">A.</strong> « Un mot de passe erroné peut être banal. Dans notre exemple, la règle repère au moins cinq échecs venant de la même adresse IP en soixante secondes. C’est un seuil choisi pour la démonstration. Il produit une alerte à examiner. Je passe la parole à B pour montrer comment l’analyste la traite. »</p>
 <h3>9. Trier l’alerte dans le SIEM</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> La fiche « SIEM · examiner l’alerte » s’ouvre. Pointez l’hôte, le compte, l’IP puis les heures. Prenez le temps de montrer deux lignes ayant la même source.</p>
-<p class="speech"><strong class="speaker">B.</strong> « Ici, plusieurs échecs sont regroupés en une alerte. Dans une file d’alertes, l’équipe attribue chaque alerte, puis décide laquelle examiner en premier selon le risque, la machine et le contexte. Un analyste vérifie les traces avant de fermer une alerte bénigne, d’enquêter davantage ou d’escalader. Nous n’avons ici qu’un cas. Ses échecs ne prouvent pas que quelqu’un a réussi à se connecter. »</p>
+<p class="speech"><strong class="speaker">B.</strong> « Regardez la colonne IP source. On retrouve la même adresse sur les cinq lignes. Il s’est écoulé huit secondes entre la première et la cinquième. Au premier niveau du SOC, l’analyste trie les alertes selon le risque. Ici, le compte visé est privilégié. L’analyste doit encore vérifier si une connexion a réussi avant de conclure à une compromission. »</p>
 <h2 id="acte3">Acte 3 · Enquête et réponse</h2>
 <h3>10. Ouvrir le playbook</h3><p class="cue"><strong>Sur la fiche SIEM, cliquez sur Continuer.</strong> La fiche « SOAR · organiser la réponse » s’ouvre. Pointez ses quatre étapes.</p>
-<p class="speech"><strong class="speaker">B.</strong> « Le SOAR reçoit l’alerte et suit une procédure appelée playbook. Il rassemble les éléments, ajoute du contexte, prépare une décision et consigne la suite. Le SIEM aide à analyser les traces. Le SOAR coordonne les actions de réponse. »</p>
+<p class="speech"><strong class="speaker">B.</strong> « Le SOAR est l’outil d’orchestration et d’automatisation de la réponse. Il reçoit l’alerte du SIEM et suit une procédure appelée playbook. Ici, il rattache les traces au dossier, vérifie le contexte et attend la décision de l’analyste. »</p>
 <h3>11. Enrichir le dossier</h3><p class="cue"><strong>Sur la fiche SOAR, cliquez sur Continuer.</strong> L’écran affiche « Ajouter du contexte ».</p>
 <p class="speech"><strong class="speaker">B.</strong> « Nous vérifions le rôle de la machine et du compte. Les mêmes échecs sur un compte administrateur et sur un compte sans privilège peuvent avoir des conséquences très différentes. »</p>
 <h3>12. Évaluer la gravité</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « Évaluer la gravité ».</p>
 <p class="speech"><strong class="speaker">B.</strong> « La répétition et le niveau de privilège expliquent la gravité élevée dans cette scène. Un vrai analyste vérifierait aussi si une connexion a réussi et si d’autres traces confirment une activité inhabituelle. Je rends la parole à A pour la décision. »</p>
 <h3>13. Faire choisir le public</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran « Quelle décision prendre ? » bloque la progression. Attendez une réponse avant de cliquer.</p>
 <p class="speech"><strong class="speaker">A.</strong> « Nous pouvons approuver un blocage local ou refuser le blocage et transmettre le dossier au niveau 2. Si vous étiez l’analyste, que choisiriez-vous avec ces éléments ? »</p>
-<h3>14. Montrer l’effet du choix</h3><p class="cue"><strong>Cliquez sur Approuver le blocage</strong> pour le parcours principal, ou sur <strong>Refuser et escalader</strong> si vous choisissez l’autre branche. L’écran affiche « Répondre à l’incident ».</p>
+<h3>14. Montrer l’effet du choix</h3><p class="cue"><strong>Cliquez sur Approuver le blocage</strong> pour le parcours principal, ou sur <strong>Refuser et escalader</strong> si vous choisissez l’autre branche. L’écran affiche « Appliquer la décision ».</p>
 <p class="speech"><strong class="speaker">A, approbation.</strong> « Le modèle représente un blocage sur le pare-feu de la machine ciblée. C’est une mesure de confinement simulée. Dans un SOC, il faudrait encore vérifier qu’elle a fonctionné. »<br><strong class="speaker">A, refus.</strong> « Aucun blocage n’est lancé dans cette branche. La surveillance continue, et le niveau 2 reçoit le dossier. Le playbook peut se terminer alors que le ticket reste ouvert. »</p>
 <h3>15. Documenter</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « Garder une trace ».</p>
 <p class="speech"><strong class="speaker">A.</strong> « Le ticket conserve les preuves, la décision et son résultat. Il permet à un collègue de reprendre le dossier et à l’équipe d’améliorer sa règle ou sa procédure. »</p>
-<h3>16. Conclure sur la scène</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « Ce que montre le scénario ». Laissez la carte 3D à l’écran. Passez au second système uniquement si on vous le demande.</p>
-<p class="speech"><strong class="speaker">A.</strong> « Nous sommes partis d’un événement sur une machine. Le SIEM a regroupé les traces en alerte, l’analyste a évalué le contexte, puis le SOAR a coordonné la réponse. Windows et Linux produisent des traces différentes, mais ce chemin reste le même. Merci. »</p>
+<h3>16. Conclure sur la scène</h3><p class="cue"><strong>Cliquez sur Suivant.</strong> L’écran affiche « Ce que montre le scénario ». Pointez le statut du ticket et laissez la carte à l’écran.</p>
+<p class="speech"><strong class="speaker">A, approbation.</strong> « Dans cette simulation, le ticket est clos après le blocage. »<br><strong class="speaker">A, refus.</strong> « Le playbook est terminé. Le ticket reste ouvert pour l’enquête de niveau 2. »<br><strong class="speaker">A, dans les deux cas.</strong> « Nous sommes partis d’échecs de connexion. Le SIEM les a regroupés en une alerte, l’analyste a évalué le contexte et le SOAR a coordonné la réponse. Merci. »</p>
 <h2 id="questions">Questions du professeur</h2>
 <dl>
 <dt>Une file d’alertes fonctionne-t-elle comme une file FIFO ?</dt><dd>Pas nécessairement. Une alerte récente peut passer avant une ancienne si le risque est plus élevé. Plusieurs alertes peuvent être rattachées au même dossier.</dd>

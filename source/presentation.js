@@ -23,7 +23,7 @@
     ['Vérifier les indices', 'L’analyste et les outils confrontent les événements avant de décider.'],
     ['Évaluer la gravité', 'La répétition et le compte privilégié font de cette alerte un sujet prioritaire dans le scénario.'],
     ['La décision humaine', 'L’analyste peut approuver le blocage simulé ou refuser et transmettre le dossier au niveau supérieur.'],
-    ['Répondre à l’incident', 'La réponse suit le choix de l’analyste. Ici, une approbation représente un blocage sur la machine ciblée.'],
+    ['Appliquer la décision', 'La réponse suit le choix de l’analyste.'],
     ['Garder une trace', 'Le ticket documente les indices, la décision et la réponse pour la suite de l’enquête.'],
     ['Fin du workflow', 'Le playbook termine son travail. Une escalade peut laisser le ticket ouvert pour un autre analyste.'],
     ['Ce que montre le scénario', 'Windows et Linux produisent des traces différentes, mais le SOC suit une démarche commune.']
@@ -85,15 +85,19 @@
     const events = runtime.events(m).slice(0, 5);
     const first = events[0];
     if (!first) return '<p>La règle attend les premières traces de connexion.</p>';
-    const rows = events.map(event => '<tr><td>'+runtime.clock(event.t,true)+'</td><td>'+event.type+'</td><td>Échec</td></tr>').join('');
-    return '<p class="pitch-tag">Gravité élevée · à examiner</p><dl class="pitch-facts"><div><dt>Source</dt><dd>'+first.ip+'</dd></div><div><dt>Hôte</dt><dd>'+first.host+'</dd></div><div><dt>Compte</dt><dd>'+first.user+'</dd></div></dl><div class="pitch-table"><table><thead><tr><th>Heure</th><th>Trace</th><th>Résultat</th></tr></thead><tbody>'+rows+'</tbody></table></div><p>La règle d’exemple regroupe au moins cinq échecs d’une même adresse en 60 secondes. Dans une file d’alertes, l’équipe attribue et priorise chaque alerte avant de l’enquêter, de la fermer ou de l’escalader.</p>';
+    const rows = events.map(event => '<tr><td>'+runtime.clock(event.t,true)+'</td><td>'+event.type+'</td><td>'+event.ip+'</td><td>Échec</td></tr>').join('');
+    const elapsed = events.at(-1).t - first.t;
+    return '<p class="pitch-tag">Gravité élevée · à examiner</p><dl class="pitch-facts"><div><dt>Source</dt><dd>'+first.ip+'</dd></div><div><dt>Hôte</dt><dd>'+first.host+'</dd></div><div><dt>Compte</dt><dd>'+first.user+'</dd></div></dl><div class="pitch-table"><table><thead><tr><th>Heure</th><th>Trace</th><th>IP source</th><th>Résultat</th></tr></thead><tbody>'+rows+'</tbody></table></div><p>Ces cinq échecs proviennent de la même adresse en '+elapsed+' secondes. La règle fixe une fenêtre de 60 secondes. L’équipe attribue l’alerte à un analyste qui examine les traces et leur contexte.</p>';
   }
 
   function showMoment(m, i) {
     if (!m.os || modal.hidden === false || closedKey === lastKey) return;
     const proceed = [['Continuer', () => { closeModal(); next(); }, 'primary']];
     if (i === 7) openModal('SIEM · examiner l’alerte', siemBriefing(m), proceed, true, 'briefing');
-    if (i === 9) openModal('SOAR · organiser la réponse', '<p>Le playbook est une procédure que l’outil suit à partir de l’alerte.</p><ol class="pitch-workflow"><li><strong>Recevoir</strong>Identifier la source et la cible.</li><li><strong>Enrichir et vérifier</strong>Comparer les traces avec le rôle de la machine et du compte.</li><li><strong>Décider</strong>Attendre la validation de l’analyste dans ce scénario.</li><li><strong>Répondre et documenter</strong>Simuler le blocage ou escalader, puis consigner la décision.</li></ol>', proceed, true, 'briefing');
+    if (i === 9) {
+      const event = window.__socRuntime.events(m)[0];
+      openModal('SOAR · organiser la réponse', '<p>Le SOAR ouvre un dossier pour <strong>'+event.host+'</strong> et suit une procédure appelée playbook.</p><ol class="pitch-workflow"><li><strong>Recevoir</strong>Rattacher les échecs de connexion au dossier.</li><li><strong>Enrichir et vérifier</strong>Vérifier le rôle de la machine et les privilèges du compte '+event.user+'.</li><li><strong>Décider</strong>Attendre la validation de l’analyste.</li><li><strong>Répondre et documenter</strong>Simuler le blocage ou transmettre le dossier au niveau 2, puis consigner la décision.</li></ol>', proceed, true, 'briefing');
+    }
     if (i === 14 && !m.decision) openModal('Quelle décision prendre ?', '<p>L’analyste vérifie les indices et choisit la suite. La simulation reste en attente jusqu’à sa décision.</p>', [
       ['APPROUVER LE BLOCAGE', () => decide('approved'), 'primary'],
       ['REFUSER ET ESCALADER', () => decide('refused'), 'danger']
@@ -106,18 +110,41 @@
     $('[data-action="next"]').focus();
   }
   function render() {
+    if (!document.body.classList.contains('soutenance')) return;
     const m=store.getState().m, i=position(m).i, item=(m.os?steps:intro)[i], key=(m.os||'intro')+'-'+i;
     if (!item) return;
     const route=m.os?incidentRoute:introRoute;
-    if (!route.includes(i) && document.body.classList.contains('soutenance')) { store.getState().seek(route.find(n=>n>i) ?? route.at(-1)); return; }
-    const changed=key!==lastKey; if (changed) { lastKey=key; closedKey=''; if (!modal.hidden) hideModal(); }
-    $('.pitch-narrative h1').textContent=item[0];
-    let text=item[1];
-    if (m.os && i===1) text=m.os==='Windows'?'Windows enregistre les échecs de connexion dans son journal Security, avec l’identifiant 4625.':'Linux enregistre ici les échecs SSH sous la forme « Failed password ».';
-    if (m.os && i===15 && m.decision==='refused') text='Le blocage est refusé. Le dossier est transmis au niveau supérieur et la surveillance continue.';
-    $('.pitch-narrative p').textContent=text;
+    if (!route.includes(i)) { store.getState().seek(route.find(n=>n>i) ?? route.at(-1)); return; }
+    const changed=key!==lastKey;
+    if (changed) {
+      lastKey=key;
+      closedKey='';
+      if (!modal.hidden) hideModal();
+      $('.pitch-narrative h1').textContent=item[0];
+      let text=item[1];
+      if (m.os && i===1) text=m.os==='Windows'?'Windows enregistre les échecs de connexion dans son journal Security, avec l’identifiant 4625.':'Linux enregistre ici les échecs SSH sous la forme « Failed password ».';
+      if (m.os && i>=15) {
+        const event=window.__socRuntime.events(m)[0];
+        const status=window.__socRuntime.status(m);
+        if (i===15) text=status.blocked
+          ? 'Le pare-feu de '+event.host+' bloque l’adresse '+event.ip+' dans la simulation.'
+          : 'Le blocage est refusé. Le niveau 2 reçoit le dossier et la surveillance de '+event.host+' continue.';
+        if (i===16) text='Le ticket '+status.ticket+' consigne les échecs sur '+event.host+' et '+(status.blocked?'le blocage simulé.':'la transmission au niveau 2.');
+        if (i===18) text=status.closed
+          ? 'Le playbook se termine. Le ticket '+status.ticket+' est clos après le blocage simulé sur '+event.host+'.'
+          : 'Le playbook se termine. Le ticket '+status.ticket+' reste ouvert au niveau 2 pour poursuivre l’enquête sur '+event.host+'.';
+      }
+      $('.pitch-narrative p').textContent=text;
+      const activeAct=!m.os?0:i<9?1:2;
+      const labels=$('.pitch-progress-labels').children;
+      for (let n=0;n<labels.length;n++) {
+        if (n===activeAct) labels[n].setAttribute('aria-current','step');
+        else labels[n].removeAttribute('aria-current');
+      }
+    }
     const end=Boolean(m.os && i===18);
-    $('[data-action="play"]').textContent=m.paused?'Lecture':'Pause';
+    const play=$('[data-action="play"]'), playLabel=m.paused?'Lecture':'Pause';
+    if (play.textContent!==playLabel) play.textContent=playLabel;
     $('[data-action="play"]').disabled=end;
     $('[data-action="previous"]').disabled=i===0 && !m.os;
     $('[data-action="next"]').disabled=Boolean(m.os && i===18);
@@ -144,9 +171,27 @@
     store.getState().seek([...route].reverse().find(n=>n<i) ?? 0);
   }
   menuButton.addEventListener('click',()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));});
-  $('[data-menu="detail"]').addEventListener('click',()=>{menuClose();document.body.classList.remove('soutenance');document.body.classList.add('details');});
-  ret.addEventListener('click',()=>{document.querySelector('.top nav button')?.click();document.body.classList.remove('details');document.body.classList.add('soutenance');});
-  $('[data-menu="restart"]').addEventListener('click',()=>{menuClose();modal.hidden=true;store.getState().reset();});
+  $('[data-menu="detail"]').addEventListener('click',()=>{
+    menuClose();
+    document.body.classList.replace('soutenance','details');
+    document.querySelector('.top nav button')?.focus();
+  });
+  ret.addEventListener('click',()=>{
+    document.querySelector('.top nav button')?.click();
+    const state=store.getState();
+    if (!state.m.paused) state.toggle();
+    if (state.stepwise) state.setStepwise(false);
+    document.body.classList.replace('details','soutenance');
+    lastKey='';
+    render();
+    if (modal.hidden) menuButton.focus();
+  });
+  $('[data-menu="restart"]').addEventListener('click',()=>{
+    menuClose();
+    window.__socRuntime.view?.setFree(false);
+    store.getState().reset();
+    menuButton.focus();
+  });
   $('[data-menu="scenario"]').addEventListener('click',chooseScenario);
   function updateCameraControls() {
     const view=window.__socRuntime.view;
@@ -191,16 +236,17 @@
     }
     if (e.key === 'Escape') {
       if (!modal.hidden && modal.dataset.kind !== 'decision') closeModal();
-      menuClose();
+      if (!menu.hidden) { menuClose(); menuButton.focus(); }
       return;
     }
     const key = e.key.toLowerCase();
-    if (e.ctrlKey || e.metaKey || e.altKey || !['h','arrowleft','arrowright',' '].includes(key)) return;
-    if (key === ' ' && e.target.closest('button, a')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || !['h','f','arrowleft','arrowright',' '].includes(key)) return;
+    if (key === ' ' && e.target.closest('button, a, [role="button"]')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (!modal.hidden) return;
     if (key === 'h') menuButton.click();
+    if (key === 'f') $('[data-menu="fullscreen"]').click();
     if (key === 'arrowleft' && !$('[data-action="previous"]').disabled) previous();
     if (key === 'arrowright' && !$('[data-action="next"]').disabled) next();
     if (key === ' ' && !$('[data-action="play"]').disabled) store.getState().toggle();
