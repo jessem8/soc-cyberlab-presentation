@@ -11,8 +11,10 @@ replaceOnce('decision:null,paused:!1,speed:1,epoch:0', 'decision:null,paused:!0,
 replaceOnce('origin:t.os?t.origin:t.at,at:0,decision:null,paused:!1', 'origin:t.os?t.origin:t.at,at:0,decision:null,paused:!0');
 replaceOnce('m:{...nI},stepwise:!1,setStepwise', 'm:{...nI},stepwise:!0,setStepwise');
 replaceOnce('({stepwise:!1,m:{...nI,epoch:e.m.epoch+1}})', '({stepwise:!0,m:{...nI,epoch:e.m.epoch+1}})');
-replaceOnce('}));function die(){', '}));window.__socRuntime={store:Dl,position:rr};function die(){');
-replaceOnce('RP={Windows:Ib("Windows",null),Linux:Ib("Linux",null)};', 'RP={Windows:Ib("Windows",null),Linux:Ib("Linux",null)};Object.values(RP).forEach(a=>a.forEach(s=>s.focus="wide"));');
+replaceOnce('}));function die(){', '}));window.__socRuntime={store:Dl,position:rr,events:dy,clock:Ou,offset:Y0};function die(){');
+replaceOnce('E=(y.os?RP[y.os]:S_)[b].focus,A=Math.min(i.width/16.5,i.height/9.55)', 'E=document.body.classList.contains("soutenance")&&(y.os||b===0)?"wide":(y.os?RP[y.os]:S_)[b].focus,A=Math.min(i.width/16.5,i.height/9.55)*(document.body.classList.contains("soutenance")?.82:1)');
+replaceOnce('re=.5+G*7%8*.24;y(ae,re/2-.51', 're=.3+G*7%8*.092;y(ae,re/2-.51');
+replaceOnce('function O0e(t){const e=D.useRef(null),n=Dl(a=>(a.m.os?RP[a.m.os]:S_)[rr(a.m).i].focus),i=M0e.filter(a=>a.node!==n);', 'function O0e(t){const e=D.useRef(null),os=Dl(a=>a.m.os),n=Dl(a=>(a.m.os?RP[a.m.os]:S_)[rr(a.m).i].focus),i=M0e.filter(a=>a.node!==n||os);if(os){const host=os==="Windows"?"win1":"linux",[x,y,z]=ds[host];i.push({node:host,label:os==="Windows"?"Cible · WIN-PC01":"Cible · UBUNTU-SRV01",color:"#ff8c9b",p:[x,y+1.75,z]});}');
 replaceOnce('t.os&&e===18&&(d("Bilan"),L(!1),P(!1))', 't.os&&e===18&&(document.body.classList.contains("soutenance")||d("Bilan"),L(!1),P(!1))');
 replaceOnce('</head>', `<style id="presentation-refinement">${css}</style></head>`);
 replaceOnce('</body>', `<script>${js.replaceAll('</script', '<\\/script')}</script></body>`);

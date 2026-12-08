@@ -44,42 +44,71 @@
   const modal = $('.pitch-modal'), actions = $('.pitch-modal-actions');
   let store, position, lastKey = '', closedKey = '', focusBeforeModal = null;
   const menuClose = () => { menu.hidden = true; menuButton.setAttribute('aria-expanded', 'false'); };
-  const closeModal = () => { modal.hidden = true; closedKey = lastKey; if (focusBeforeModal?.isConnected) focusBeforeModal.focus(); };
+  function hideModal() {
+    modal.hidden = true;
+    for (const item of [$('.pitch-top'), $('.pitch-bottom'), document.querySelector('#root')]) item.inert = false;
+    if (focusBeforeModal?.isConnected) focusBeforeModal.focus();
+  }
+  const closeModal = () => { hideModal(); closedKey = lastKey; };
   const button = (label, fn, cls='') => { const b=document.createElement('button'); b.type='button'; b.textContent=label; b.className=cls; b.addEventListener('click', fn); actions.append(b); };
-  function openModal(title, markup, choices, dismissible=true) {
+  function openModal(title, markup, choices, dismissible=true, type='choice') {
     focusBeforeModal = document.activeElement;
+    modal.dataset.kind = type;
     $('#pitch-modal-title').textContent = title;
     $('.pitch-modal-content').innerHTML = markup;
     actions.replaceChildren();
     for (const [label, fn, cls] of choices) button(label, fn, cls);
     if (dismissible) button('Retour à la scène', closeModal, 'pitch-close');
     modal.hidden = false;
+    for (const item of [$('.pitch-top'), $('.pitch-bottom'), document.querySelector('#root')]) item.inert = true;
     actions.querySelector('button')?.focus();
   }
   function chooseScenario() {
     menuClose();
     if (!store.getState().m.paused) store.getState().toggle();
     openModal('Choisissez le scénario', '<p>La démarche est commune ; la source des journaux et la réponse dépendent du système.</p>', [
-      ['ATTAQUE WINDOWS', () => { modal.hidden=true; document.querySelector('.top nav button')?.click(); store.getState().start('Windows'); }, 'primary'],
-      ['ATTAQUE LINUX', () => { modal.hidden=true; document.querySelector('.top nav button')?.click(); store.getState().start('Linux'); }, '']
+      ['ATTAQUE WINDOWS', () => selectScenario('Windows'), 'primary'],
+      ['ATTAQUE LINUX', () => selectScenario('Linux'), '']
     ]);
   }
+  function selectScenario(os) {
+    hideModal();
+    document.querySelector('.top nav button')?.click();
+    store.getState().start(os);
+    $('[data-action="next"]').focus();
+  }
+
+  function siemBriefing(m) {
+    const runtime = window.__socRuntime;
+    const events = runtime.events(m).slice(0, 5);
+    const first = events[0];
+    if (!first) return '<p>La règle attend les premières traces de connexion.</p>';
+    const rows = events.map(event => '<tr><td>'+runtime.clock(event.t,true)+'</td><td>'+event.type+'</td><td>Échec</td></tr>').join('');
+    return '<p class="pitch-tag">Gravité élevée · à examiner</p><dl class="pitch-facts"><div><dt>Source</dt><dd>'+first.ip+'</dd></div><div><dt>Hôte</dt><dd>'+first.host+'</dd></div><div><dt>Compte</dt><dd>'+first.user+'</dd></div></dl><div class="pitch-table"><table><thead><tr><th>Heure</th><th>Trace</th><th>Résultat</th></tr></thead><tbody>'+rows+'</tbody></table></div><p>La règle d’exemple regroupe au moins cinq échecs d’une même adresse en 60 secondes. Dans une file d’alertes, l’équipe attribue et priorise chaque alerte avant de l’enquêter, de la fermer ou de l’escalader.</p>';
+  }
+
   function showMoment(m, i) {
     if (!m.os || modal.hidden === false || closedKey === lastKey) return;
-    if (i === 7) openModal('SIEM · examiner l’alerte', '<p>Le SIEM réunit les traces pour que l’analyste puisse les examiner.</p><ul><li>Source : 203.0.113.50 · adresse de démonstration</li><li>Cible : machine '+(m.os==='Windows'?'Windows':'Linux')+'</li><li>Règle illustrative : au moins cinq échecs en 60 secondes</li></ul><p>Une alerte demande une enquête : elle ne prouve pas à elle seule une attaque.</p>', [['Continuer',()=>{closeModal();next();},'primary']]);
-    if (i === 9) openModal('SOAR · organiser la réponse', '<p>Le SOAR reçoit l’alerte et suit un playbook : enrichir le dossier, vérifier les indices et préparer une décision.</p><p>Dans cette simulation, la réponse attend l’approbation de l’analyste.</p>', [['Continuer',()=>{closeModal();next();},'primary']]);
+    const proceed = [['Continuer', () => { closeModal(); next(); }, 'primary']];
+    if (i === 7) openModal('SIEM · examiner l’alerte', siemBriefing(m), proceed, true, 'briefing');
+    if (i === 9) openModal('SOAR · organiser la réponse', '<p>Le playbook est une procédure que l’outil suit à partir de l’alerte.</p><ol class="pitch-workflow"><li><strong>Recevoir</strong>Identifier la source et la cible.</li><li><strong>Enrichir et vérifier</strong>Comparer les traces avec le rôle de la machine et du compte.</li><li><strong>Décider</strong>Attendre la validation de l’analyste dans ce scénario.</li><li><strong>Répondre et documenter</strong>Simuler le blocage ou escalader, puis consigner la décision.</li></ol>', proceed, true, 'briefing');
     if (i === 14 && !m.decision) openModal('Quelle décision prendre ?', '<p>L’analyste vérifie les indices et choisit la suite. La simulation reste en attente jusqu’à sa décision.</p>', [
-      ['APPROUVER LE BLOCAGE', () => { modal.hidden=true; store.getState().vote('approved'); }, 'primary'],
-      ['REFUSER ET ESCALADER', () => { modal.hidden=true; store.getState().vote('refused'); }, 'danger']
-    ], false);
+      ['APPROUVER LE BLOCAGE', () => decide('approved'), 'primary'],
+      ['REFUSER ET ESCALADER', () => decide('refused'), 'danger']
+    ], false, 'decision');
     if (!modal.hidden && !m.paused) store.getState().toggle();
+  }
+  function decide(choice) {
+    hideModal();
+    store.getState().vote(choice);
+    $('[data-action="next"]').focus();
   }
   function render() {
     const m=store.getState().m, i=position(m).i, item=(m.os?steps:intro)[i], key=(m.os||'intro')+'-'+i;
     if (!item) return;
     const route=m.os?incidentRoute:introRoute;
     if (!route.includes(i) && document.body.classList.contains('soutenance')) { store.getState().seek(route.find(n=>n>i) ?? route.at(-1)); return; }
-    const changed=key!==lastKey; if (changed) { lastKey=key; closedKey=''; modal.hidden=true; }
+    const changed=key!==lastKey; if (changed) { lastKey=key; closedKey=''; if (!modal.hidden) hideModal(); }
     $('.pitch-narrative h1').textContent=item[0];
     let text=item[1];
     if (m.os && i===1) text=m.os==='Windows'?'Windows enregistre les échecs de connexion dans son journal Security, avec l’identifiant 4625.':'Linux enregistre ici les échecs SSH sous la forme « Failed password ».';
@@ -88,7 +117,11 @@
     $('[data-action="play"]').textContent=m.paused?'Lecture':'Pause';
     $('[data-action="previous"]').disabled=i===0 && !m.os;
     $('[data-action="next"]').disabled=Boolean(m.os && i===18);
-    const progress=!m.os?(i/5)*33:(i<9?33+(i/9)*33:66+((i-9)/9)*34);
+    const {offset} = window.__socRuntime;
+    const responseStart = offset(m.os,9);
+    const progress = !m.os ? 100/3*m.at/offset(null,6)
+      : m.at < responseStart ? 100/3*(1+m.at/responseStart)
+      : 100/3*(2+(m.at-responseStart)/(offset(m.os,18)-responseStart));
     $('.pitch-progress-fill').style.width=Math.min(100,progress)+'%';
     if (changed) showMoment(m,i);
   }
